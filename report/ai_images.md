@@ -1,7 +1,13 @@
 # Ảnh sinh bằng AI
 
-- Model / công cụ:
-- Prompt (ghi các prompt đã dùng):
-- Số ảnh sinh ra:            Số ảnh giữ lại:
-- Lỗi thường gặp ở ảnh AI:
-- So với ảnh CARLA, ảnh AI hơn gì và kém gì:
+- **Model / công cụ:** Stable Diffusion v1.5 (`stable-diffusion-v1-5/stable-diffusion-v1-5`), chạy bằng Diffusers trên Google Colab với GPU T4 theo notebook `generate_ai_images.ipynb`. Ảnh đầu ra 768×432, 30 bước suy luận, guidance scale 7.5; mỗi ảnh dùng seed riêng.
+- **Prompt đã dùng** (negative prompt chung: `distorted people, extra limbs, deformed vehicles, top-down view, aerial view, cartoon, illustration, text, watermark, logo`):
+  - **G1:** `dashcam photo, Vietnamese residential street, child stepping out from behind a parked bus, realistic, sharp, road-level camera`
+  - **G2:** `dashcam photo, Hanoi street at night, heavy rain, pedestrian crossing, wet road reflections, realistic, sharp`
+  - **G3:** `dashcam photo, narrow Vietnamese alley in daytime, parked cars, multiple people walking, realistic street view`
+  - **G4:** `dashcam photo, Vietnamese road in dense fog or strong backlight, bus and cars ahead, person on roadside, realistic`
+  - **G5:** `dashcam photo, crowded Vietnamese city street at rush hour, buses, cars, pedestrians, realistic, wide road view`
+- **Số ảnh sinh ra:** 25 (5 ảnh mỗi nhóm). **Đang có/giữ trong `ai_images/`:** 25; **đã loại:** 0. Đây là số file hiện có, chưa có ảnh nào bị xóa sau khi sinh.
+- **Lỗi thường gặp ở ảnh AI:** G2 có cảnh đêm mưa và mặt đường phản chiếu nhưng cả 5 ảnh đều thiếu người đi bộ; G4 chủ yếu là đường sương mù vắng, thiếu bus/car và người như prompt yêu cầu. G1 có cảnh bus, nhưng không phải ảnh nào cũng thể hiện rõ trẻ em ló ra từ sau bus. Một số ảnh G5 giống góc nhìn cao/toàn cảnh hơn dashcam gắn trên xe. Ảnh trông tự nhiên về tổng thể, nhưng cần chọn lọc theo đúng tình huống chứ không chỉ theo độ đẹp.
+- **Nhãn:** `ai_images/boxes.xml` có 25 mục ảnh và 72 box: 28 `person`, 41 `car`, 3 `bus`; 13 box được đánh dấu `occluded`, 6 box `truncated`. Sáu ảnh không có box: `g2_01`, `g2_05`, `g4_01`, `g4_02`, `g4_03`, `g4_05`. Điều này phù hợp với việc các ảnh đó không có vật thể mục tiêu rõ, nhưng cũng cho thấy hai nhóm G2/G4 chưa cung cấp đủ mẫu hữu ích. Cần rà lại box so với ảnh gốc và bổ sung nhãn cho mọi vật mục tiêu nhìn thấy; không gán xe máy/xe đạp theo quy ước bài.
+- **So với ảnh CARLA, ảnh AI hơn gì và kém gì:** Ảnh AI bổ sung bối cảnh đường phố Việt Nam ban ngày, ngõ hẹp, cảnh đông xe và sương mù mà lô CARLA đêm mưa còn thiếu. Tuy vậy, AI không đảm bảo đúng nội dung prompt hoặc tính nhất quán hình học/điểm nhìn; riêng nhóm đêm mưa thiếu người qua đường và nhóm sương mù thiếu đối tượng chính. Ảnh CARLA có nhãn mô phỏng đồng bộ với cảnh và kiểm soát được kịch bản hơn, nhưng bối cảnh lặp lại và chưa đa dạng điều kiện như bộ AI. Nên sinh bù G2/G4, lọc ảnh sai tình huống, rồi rà nhãn trước khi dùng huấn luyện.
